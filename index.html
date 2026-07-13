@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Claudeエコシステム 完全ガイド</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#fbfaf9; --ink:#232323; --sub:#5c5c5c; --line:#e3e0da;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic",sans-serif;background:var(--bg);color:var(--ink);}
+.layout{display:flex;min-height:100vh;}
+nav{width:270px;flex:0 0 270px;background:#fff;border-right:1px solid var(--line);
+    position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 14px;}
+nav h2{font-size:13px;color:var(--sub);margin:6px 6px 10px;}
+nav ul{list-style:none;margin:0;padding:0;}
+nav li a{display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:8px;
+    text-decoration:none;color:var(--ink);font-size:13px;}
+nav li a:hover{background:#f2f0ec;}
+.dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;}
+main{flex:1;max-width:980px;margin:0 auto;padding:40px 48px 120px;}
+.page{border-bottom:1px dashed var(--line);padding-bottom:56px;margin-bottom:56px;}
+.page:last-child{border-bottom:none;}
+.page-num{font-size:11px;color:#999;letter-spacing:.05em;margin-bottom:6px;}
+.zone-tag{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;
+    background:var(--zc,#666);padding:3px 10px;border-radius:20px;margin-bottom:14px;}
+h1{font-size:28px;margin:0 0 6px;}
+.cover-title{font-size:32px;}
+.tagline{color:var(--sub);font-size:15px;margin:0 0 20px;}
+h3{font-size:14px;color:var(--sub);text-transform:none;margin:26px 0 8px;
+   border-left:4px solid var(--zc,#999);padding-left:8px;}
+p{line-height:1.9;font-size:14.5px;}
+ul,ol{line-height:1.9;font-size:14.5px;padding-left:22px;}
+ul li,ol li{margin-bottom:6px;}
+code{background:#f0efe9;padding:1px 5px;border-radius:4px;font-size:13px;}
+.note{margin-top:18px;padding:12px 14px;background:#f6f5f1;border-left:4px solid var(--zc,#999);
+      border-radius:6px;font-size:13.5px;color:#444;}
+.muted{color:#aaa;}
+.diagram{margin:12px 0 20px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;}
+.diagram svg{width:100%;height:auto;display:block;}
+.cover-index{padding-left:0;list-style:none;}
+.cover-index li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);
+    padding:8px 4px;font-size:14px;}
+.cover-index a{color:var(--ink);text-decoration:none;font-weight:600;}
+.cover-index .zn{color:#999;font-size:12px;}
+@media print{
+  nav{display:none;}
+  main{max-width:none;padding:0 24px;}
+  .page{page-break-after:always;border-bottom:none;}
+}
+@media (max-width:820px){
+  .layout{flex-direction:column;}
+  nav{position:relative;width:100%;height:auto;border-right:none;border-bottom:1px solid var(--line);}
+  main{padding:24px 20px 80px;}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <h2>目次</h2>
+  <ul>
+    <li><a href="#item-0"><span class="dot" style="background:#333"></span>表紙・全体像（流れ図）</a></li>
+  </ul>
+  <h2 style="margin-top:18px;">ゾーン1：ルールと接続</h2>
+  <ul><li><a href="#item-1"><span class="dot" style="background:#6C4FC2"></span>CLAUDE.md</a></li><li><a href="#item-2"><span class="dot" style="background:#6C4FC2"></span>Skills</a></li><li><a href="#item-3"><span class="dot" style="background:#6C4FC2"></span>MCP（Model Context Protocol）</a></li><li><a href="#item-4"><span class="dot" style="background:#6C4FC2"></span>コネクター</a></li><li><a href="#item-5"><span class="dot" style="background:#6C4FC2"></span>プラグイン</a></li></ul>
+  <h2 style="margin-top:18px;">ゾーン2：支えるしくみ</h2>
+  <ul><li><a href="#item-6"><span class="dot" style="background:#2E7D6B"></span>サブエージェント</a></li><li><a href="#item-7"><span class="dot" style="background:#2E7D6B"></span>サンドボックス</a></li><li><a href="#item-8"><span class="dot" style="background:#2E7D6B"></span>タスクリスト</a></li><li><a href="#item-9"><span class="dot" style="background:#2E7D6B"></span>アーティファクト</a></li><li><a href="#item-10"><span class="dot" style="background:#2E7D6B"></span>権限・認証フロー</a></li><li><a href="#item-11"><span class="dot" style="background:#2E7D6B"></span>マーケットプレイス</a></li></ul>
+  <h2 style="margin-top:18px;">ゾーン3：必須知識</h2>
+  <ul><li><a href="#item-12"><span class="dot" style="background:#B5651D"></span>モデルと記憶容量</a></li><li><a href="#item-13"><span class="dot" style="background:#B5651D"></span>事実確認</a></li><li><a href="#item-14"><span class="dot" style="background:#B5651D"></span>ファイル・作業環境</a></li><li><a href="#item-15"><span class="dot" style="background:#B5651D"></span>権限・セキュリティ</a></li><li><a href="#item-16"><span class="dot" style="background:#B5651D"></span>便利機能</a></li><li><a href="#item-17"><span class="dot" style="background:#B5651D"></span>料金・利用量</a></li><li><a href="#item-18"><span class="dot" style="background:#B5651D"></span>著作権・商用利用</a></li></ul>
+  <h2 style="margin-top:18px;">ゾーン4：Claude自体の前提</h2>
+  <ul><li><a href="#item-19"><span class="dot" style="background:#8E44AD"></span>Claudeの憲法</a></li><li><a href="#item-20"><span class="dot" style="background:#8E44AD"></span>データ学習・プライバシー</a></li><li><a href="#item-21"><span class="dot" style="background:#8E44AD"></span>モデル世代とコンテキスト上限</a></li><li><a href="#item-22"><span class="dot" style="background:#8E44AD"></span>Projects</a></li><li><a href="#item-23"><span class="dot" style="background:#8E44AD"></span>Infinite Chats</a></li><li><a href="#item-24"><span class="dot" style="background:#8E44AD"></span>Claude Design</a></li></ul>
+</nav>
+<main>
+
+<section class="page cover" id="item-0">
+  <div class="page-num">Cover</div>
+  <h1 class="cover-title">Claudeエコシステム 完全ガイド</h1>
+  <p class="tagline">CLAUDE.md・Skills・MCP・コネクター・プラグインから、Claudeという製品自体の前提までを、24項目・4ゾーンで整理したリファレンス</p>
+
+  <h3>全体像（流れ図）</h3>
+  <div class="diagram">
+<svg viewBox="0 0 940 1370" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Claudeを使う上での全体像：ルールと接続、支える仕組み、必須知識、Claude自体の前提の4ゾーン</title>
+<desc>ゾーン1はCLAUDE.mdのルールのもとプラグイン内のSkillsとMCP規格・コネクターが動く関係。ゾーン2はサブエージェント、サンドボックス、タスクリスト、アーティファクト、権限・認証フロー、マーケットプレイスという実行を支える6つの仕組み。ゾーン3はモデルとコンテキスト、事実確認、ファイル環境、権限セキュリティ、便利機能、料金、著作権という利用時に知っておくべき7つの事項。すべてがつながって最終的に成果物になる。</desc>
+<defs>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+<path d="M0,0 L8,3 L0,6 Z" fill="#888"/>
+</marker>
+</defs>
+
+<text x="30" y="24" font-size="13" font-weight="700" fill="#666">ゾーン1：ルールと接続のしくみ</text>
+
+<rect x="320" y="36" width="300" height="60" rx="10" fill="#E8E2F7" stroke="#6C4FC2" stroke-width="1.5"/>
+<text x="470" y="60" text-anchor="middle" font-size="15" font-weight="600" fill="#222">CLAUDE.md</text>
+<text x="470" y="80" text-anchor="middle" font-size="10.5" fill="#555">常時ONの行動ルール</text>
+
+<line x1="470" y1="96" x2="470" y2="124" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<rect x="140" y="130" width="660" height="170" rx="12" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="160" y="152" font-size="11.5" font-weight="600" fill="#555">プラグイン（配布パッケージ）</text>
+
+<rect x="165" y="165" width="270" height="100" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="300" y="192" text-anchor="middle" font-size="13" font-weight="600" fill="#222">Skills</text>
+<text x="300" y="212" text-anchor="middle" font-size="10" fill="#555">作業手順書</text>
+<text x="300" y="232" text-anchor="middle" font-size="9.5" fill="#666">必要な時だけ自動起動</text>
+<text x="300" y="250" text-anchor="middle" font-size="9" fill="#999">単独でも機能する</text>
+
+<rect x="465" y="165" width="270" height="100" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="600" y="192" text-anchor="middle" font-size="13" font-weight="600" fill="#222">MCP</text>
+<text x="600" y="212" text-anchor="middle" font-size="10" fill="#555">外部接続の共通規格</text>
+<text x="600" y="232" text-anchor="middle" font-size="9.5" fill="#666">「差し込み口」の規格</text>
+<text x="600" y="250" text-anchor="middle" font-size="9" fill="#999">規格自体は道具ではない</text>
+
+<line x1="435" y1="215" x2="465" y2="215" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="600" y1="265" x2="600" y2="300" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<rect x="165" y="305" width="570" height="55" rx="10" fill="#fff" stroke="#ccc" stroke-width="1.5"/>
+<text x="450" y="326" text-anchor="middle" font-size="12" font-weight="600" fill="#222">コネクター</text>
+<text x="450" y="344" text-anchor="middle" font-size="9.5" fill="#555">MCPで実際に繋がった接続（Gmail・Notion・Figma等）</text>
+
+<text x="30" y="400" font-size="13" font-weight="700" fill="#666">ゾーン2：作業を支えるしくみ</text>
+<line x1="470" y1="360" x2="470" y2="415" stroke="#888" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#ar)"/>
+
+<rect x="135" y="425" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="240" y="453" text-anchor="middle" font-size="12.5" font-weight="600" fill="#222">サブエージェント</text>
+<text x="240" y="472" text-anchor="middle" font-size="9.5" fill="#555">別人格の助手</text>
+<text x="240" y="493" text-anchor="middle" font-size="9" fill="#999">複雑な調査を代行</text>
+<text x="240" y="509" text-anchor="middle" font-size="9" fill="#999">必要な時だけ使う</text>
+
+<rect x="365" y="425" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="470" y="453" text-anchor="middle" font-size="12.5" font-weight="600" fill="#222">サンドボックス</text>
+<text x="470" y="472" text-anchor="middle" font-size="9.5" fill="#555">作業用の仮想環境</text>
+<text x="470" y="493" text-anchor="middle" font-size="9" fill="#999">Macの実ファイルとは</text>
+<text x="470" y="509" text-anchor="middle" font-size="9" fill="#999">場所（パス）が違う</text>
+
+<rect x="595" y="425" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="700" y="453" text-anchor="middle" font-size="12.5" font-weight="600" fill="#222">タスクリスト</text>
+<text x="700" y="472" text-anchor="middle" font-size="9.5" fill="#555">進捗の見える化</text>
+<text x="700" y="493" text-anchor="middle" font-size="9" fill="#999">複数手順を段階表示</text>
+<text x="700" y="509" text-anchor="middle" font-size="9" fill="#999">画面上のウィジェット</text>
+
+<rect x="135" y="555" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="240" y="583" text-anchor="middle" font-size="12.5" font-weight="600" fill="#222">アーティファクト</text>
+<text x="240" y="602" text-anchor="middle" font-size="9.5" fill="#555">保存できる成果物ページ</text>
+<text x="240" y="623" text-anchor="middle" font-size="9" fill="#999">後日また開き直せる</text>
+<text x="240" y="639" text-anchor="middle" font-size="9" fill="#999">最新データも再取得</text>
+
+<rect x="365" y="555" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="470" y="583" text-anchor="middle" font-size="12.5" font-weight="600" fill="#222">権限・認証フロー</text>
+<text x="470" y="602" text-anchor="middle" font-size="9.5" fill="#555">接続前の本人確認</text>
+<text x="470" y="623" text-anchor="middle" font-size="9" fill="#999">許可は本人が行う</text>
+<text x="470" y="639" text-anchor="middle" font-size="9" fill="#999">Claudeは代行しない</text>
+
+<rect x="595" y="555" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="700" y="583" text-anchor="middle" font-size="12.5" font-weight="600" fill="#222">マーケットプレイス</text>
+<text x="700" y="602" text-anchor="middle" font-size="9.5" fill="#555">プラグインの配布場所</text>
+<text x="700" y="623" text-anchor="middle" font-size="9" fill="#999">複数プラグインを公開</text>
+<text x="700" y="639" text-anchor="middle" font-size="9" fill="#999">ここから入手・追加</text>
+
+<text x="30" y="710" font-size="13" font-weight="700" fill="#666">ゾーン3：使う上での必須知識</text>
+<line x1="470" y1="670" x2="470" y2="725" stroke="#888" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#ar)"/>
+
+<rect x="20" y="735" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="125" y="763" text-anchor="middle" font-size="12" font-weight="600" fill="#222">モデルと記憶容量</text>
+<text x="125" y="782" text-anchor="middle" font-size="9.5" fill="#555">Opus/Sonnet/Haiku</text>
+<text x="125" y="803" text-anchor="middle" font-size="9" fill="#999">長い会話は記憶が</text>
+<text x="125" y="819" text-anchor="middle" font-size="9" fill="#999">薄れることがある</text>
+
+<rect x="250" y="735" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="355" y="763" text-anchor="middle" font-size="12" font-weight="600" fill="#222">事実確認</text>
+<text x="355" y="782" text-anchor="middle" font-size="9.5" fill="#555">ハルシネーション対策</text>
+<text x="355" y="803" text-anchor="middle" font-size="9" fill="#999">数値・固有名詞は</text>
+<text x="355" y="819" text-anchor="middle" font-size="9" fill="#999">出典リンクで確認</text>
+
+<rect x="480" y="735" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="585" y="763" text-anchor="middle" font-size="12" font-weight="600" fill="#222">ファイル・作業環境</text>
+<text x="585" y="782" text-anchor="middle" font-size="9.5" fill="#555">保存先と形式の制限</text>
+<text x="585" y="803" text-anchor="middle" font-size="9" fill="#999">実フォルダに出力</text>
+<text x="585" y="819" text-anchor="middle" font-size="9" fill="#999">されたか要確認</text>
+
+<rect x="710" y="735" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="815" y="763" text-anchor="middle" font-size="12" font-weight="600" fill="#222">権限・セキュリティ</text>
+<text x="815" y="782" text-anchor="middle" font-size="9.5" fill="#555">認証は本人のみ</text>
+<text x="815" y="803" text-anchor="middle" font-size="9" fill="#999">破壊的操作は</text>
+<text x="815" y="819" text-anchor="middle" font-size="9" fill="#999">許可なく実行しない</text>
+
+<rect x="135" y="865" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="240" y="893" text-anchor="middle" font-size="12" font-weight="600" fill="#222">便利機能</text>
+<text x="240" y="912" text-anchor="middle" font-size="9.5" fill="#555">プロジェクト/メモリ</text>
+<text x="240" y="933" text-anchor="middle" font-size="9" fill="#999">スケジュール実行も</text>
+<text x="240" y="949" text-anchor="middle" font-size="9" fill="#999">設定できる</text>
+
+<rect x="365" y="865" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="470" y="893" text-anchor="middle" font-size="12" font-weight="600" fill="#222">料金・利用量</text>
+<text x="470" y="912" text-anchor="middle" font-size="9.5" fill="#555">サブスクとAPIは別体系</text>
+<text x="470" y="933" text-anchor="middle" font-size="9" fill="#999">APIは処理量に応じ</text>
+<text x="470" y="949" text-anchor="middle" font-size="9" fill="#999">課金される</text>
+
+<rect x="595" y="865" width="210" height="115" rx="10" fill="#F0F0F0" stroke="#ccc" stroke-width="1.5"/>
+<text x="700" y="893" text-anchor="middle" font-size="12" font-weight="600" fill="#222">著作権・商用利用</text>
+<text x="700" y="912" text-anchor="middle" font-size="9.5" fill="#555">扱いは規約・法律次第</text>
+<text x="700" y="933" text-anchor="middle" font-size="9" fill="#999">商用利用前提なら</text>
+<text x="700" y="949" text-anchor="middle" font-size="9" fill="#999">事前確認が安全</text>
+
+<text x="30" y="1020" font-size="13" font-weight="700" fill="#666">ゾーン4：Claudeという存在そのものの前提</text>
+<line x1="470" y1="980" x2="470" y2="1035" stroke="#888" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#ar)"/>
+
+<rect x="135" y="1045" width="210" height="115" rx="10" fill="#E8E2F7" stroke="#6C4FC2" stroke-width="1.5"/>
+<text x="240" y="1073" text-anchor="middle" font-size="12" font-weight="600" fill="#222">Claudeの憲法</text>
+<text x="240" y="1092" text-anchor="middle" font-size="9.5" fill="#555">価値観・行動原則の文書</text>
+<text x="240" y="1113" text-anchor="middle" font-size="9" fill="#999">2026年版は約23,000語</text>
+<text x="240" y="1129" text-anchor="middle" font-size="9" fill="#999">に拡充</text>
+
+<rect x="365" y="1045" width="210" height="115" rx="10" fill="#E8E2F7" stroke="#6C4FC2" stroke-width="1.5"/>
+<text x="470" y="1073" text-anchor="middle" font-size="12" font-weight="600" fill="#222">データ学習・プライバシー</text>
+<text x="470" y="1092" text-anchor="middle" font-size="9.5" fill="#555">個人版は選択制</text>
+<text x="470" y="1113" text-anchor="middle" font-size="9" fill="#999">商用版はデフォルト</text>
+<text x="470" y="1129" text-anchor="middle" font-size="9" fill="#999">学習に不使用</text>
+
+<rect x="595" y="1045" width="210" height="115" rx="10" fill="#E8E2F7" stroke="#6C4FC2" stroke-width="1.5"/>
+<text x="700" y="1073" text-anchor="middle" font-size="12" font-weight="600" fill="#222">モデル世代と上限</text>
+<text x="700" y="1092" text-anchor="middle" font-size="9.5" fill="#555">Haiku/Sonnet/Opus</text>
+<text x="700" y="1113" text-anchor="middle" font-size="9" fill="#999">最大約100万</text>
+<text x="700" y="1129" text-anchor="middle" font-size="9" fill="#999">トークンの記憶容量</text>
+
+<rect x="135" y="1175" width="210" height="115" rx="10" fill="#E8E2F7" stroke="#6C4FC2" stroke-width="1.5"/>
+<text x="240" y="1203" text-anchor="middle" font-size="12" font-weight="600" fill="#222">Projects</text>
+<text x="240" y="1222" text-anchor="middle" font-size="9.5" fill="#555">専用ワークスペース</text>
+<text x="240" y="1243" text-anchor="middle" font-size="9" fill="#999">セッションをまたいで</text>
+<text x="240" y="1259" text-anchor="middle" font-size="9" fill="#999">文脈を保持</text>
+
+<rect x="365" y="1175" width="210" height="115" rx="10" fill="#E8E2F7" stroke="#6C4FC2" stroke-width="1.5"/>
+<text x="470" y="1203" text-anchor="middle" font-size="12" font-weight="600" fill="#222">Infinite Chats</text>
+<text x="470" y="1222" text-anchor="middle" font-size="9.5" fill="#555">上限エラー対策</text>
+<text x="470" y="1243" text-anchor="middle" font-size="9" fill="#999">長い会話を</text>
+<text x="470" y="1259" text-anchor="middle" font-size="9" fill="#999">続けやすくする</text>
+
+<rect x="595" y="1175" width="210" height="115" rx="10" fill="#E8E2F7" stroke="#6C4FC2" stroke-width="1.5"/>
+<text x="700" y="1203" text-anchor="middle" font-size="12" font-weight="600" fill="#222">Claude Design</text>
+<text x="700" y="1222" text-anchor="middle" font-size="9.5" fill="#555">自然言語でデザイン生成</text>
+<text x="700" y="1243" text-anchor="middle" font-size="9" fill="#999">2026年4月リリース</text>
+<text x="700" y="1259" text-anchor="middle" font-size="9" fill="#999">の新ツール</text>
+
+<line x1="470" y1="1290" x2="470" y2="1325" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="220" y="1330" width="500" height="55" rx="10" fill="#F5F5F5" stroke="#ddd"/>
+<text x="470" y="1353" text-anchor="middle" font-size="12" font-weight="600" fill="#333">実際の作業（ファイル作成・調査・自動化 等）</text>
+<text x="470" y="1371" text-anchor="middle" font-size="10" fill="#666">Shinichiさんが見る・受け取る成果物</text>
+</svg>
+</div>
+
+  <h3>Executive Summary</h3>
+  <p>
+  Claudeまわりの用語は「常時ONのルール（CLAUDE.md）」「必要な時だけ動く手順書（Skills）」「外部と繋ぐ配線（MCP・コネクター）」
+  「それらをまとめた配布パッケージ（プラグイン）」という4つがまず土台になる（ゾーン1）。その上で、実行を支える仕組みとして
+  サブエージェント・サンドボックス・タスクリスト・アーティファクト・権限認証・マーケットプレイスの6つがある（ゾーン2）。
+  さらに、使う本人が気にすべき前提としてモデルの記憶容量・事実確認・ファイル環境・セキュリティ・便利機能・料金・著作権の7項目（ゾーン3）、
+  そしてClaudeという製品そのものの土台として、憲法・データプライバシー・モデル世代・Projects・Infinite Chats・Claude Designの6項目（ゾーン4）がある。
+  合計24項目を、次ページ以降で1項目1ページずつ、Executive Summary・置き場所・何ができるか・具体的なユースケースの順にまとめた。
+  </p>
+
+  <h3>読み方</h3>
+  <ul>
+    <li>上の図は「CLAUDE.mdのルール→プラグイン内のSkills/MCP→コネクター→ゾーン2の実行支援→ゾーン3の必須知識→ゾーン4のClaude自体の前提→最終成果物」という流れを表している。</li>
+    <li>左のサイドバーから項目名をクリックすると、その項目のページに直接移動できる。</li>
+    <li>「置き場所」は、Macの実ファイル・フォルダ構成のどこに対応するか、あるいはローカルファイルとして存在しない（クラウド上の設定・外部の公開文書等）かを示す。</li>
+    <li>ゾーン4（紫色）は、Claudeという製品そのものの前提であり、日々の作業よりも一段抽象度が高い項目として区別している。</li>
+  </ul>
+
+  <h3>目次（全24項目）</h3>
+  <ol class="cover-index">
+    <li><a href="#item-1">CLAUDE.md</a><span class="zn">ゾーン1：ルールと接続のしくみ</span></li><li><a href="#item-2">Skills</a><span class="zn">ゾーン1：ルールと接続のしくみ</span></li><li><a href="#item-3">MCP（Model Context Protocol）</a><span class="zn">ゾーン1：ルールと接続のしくみ</span></li><li><a href="#item-4">コネクター</a><span class="zn">ゾーン1：ルールと接続のしくみ</span></li><li><a href="#item-5">プラグイン</a><span class="zn">ゾーン1：ルールと接続のしくみ</span></li><li><a href="#item-6">サブエージェント</a><span class="zn">ゾーン2：作業を支えるしくみ</span></li><li><a href="#item-7">サンドボックス</a><span class="zn">ゾーン2：作業を支えるしくみ</span></li><li><a href="#item-8">タスクリスト</a><span class="zn">ゾーン2：作業を支えるしくみ</span></li><li><a href="#item-9">アーティファクト</a><span class="zn">ゾーン2：作業を支えるしくみ</span></li><li><a href="#item-10">権限・認証フロー</a><span class="zn">ゾーン2：作業を支えるしくみ</span></li><li><a href="#item-11">マーケットプレイス</a><span class="zn">ゾーン2：作業を支えるしくみ</span></li><li><a href="#item-12">モデルと記憶容量</a><span class="zn">ゾーン3：使う上での必須知識</span></li><li><a href="#item-13">事実確認</a><span class="zn">ゾーン3：使う上での必須知識</span></li><li><a href="#item-14">ファイル・作業環境</a><span class="zn">ゾーン3：使う上での必須知識</span></li><li><a href="#item-15">権限・セキュリティ</a><span class="zn">ゾーン3：使う上での必須知識</span></li><li><a href="#item-16">便利機能</a><span class="zn">ゾーン3：使う上での必須知識</span></li><li><a href="#item-17">料金・利用量</a><span class="zn">ゾーン3：使う上での必須知識</span></li><li><a href="#item-18">著作権・商用利用</a><span class="zn">ゾーン3：使う上での必須知識</span></li><li><a href="#item-19">Claudeの憲法</a><span class="zn">ゾーン4：Claudeという存在そのものの前提</span></li><li><a href="#item-20">データ学習・プライバシー</a><span class="zn">ゾーン4：Claudeという存在そのものの前提</span></li><li><a href="#item-21">モデル世代とコンテキスト上限</a><span class="zn">ゾーン4：Claudeという存在そのものの前提</span></li><li><a href="#item-22">Projects</a><span class="zn">ゾーン4：Claudeという存在そのものの前提</span></li><li><a href="#item-23">Infinite Chats</a><span class="zn">ゾーン4：Claudeという存在そのものの前提</span></li><li><a href="#item-24">Claude Design</a><span class="zn">ゾーン4：Claudeという存在そのものの前提</span></li>
+  </ol>
+</section>
+
+
+<section class="page" id="item-1" style="--zc:#6C4FC2">
+  <div class="page-num">No.01 / 24</div>
+  <div class="zone-tag">ゾーン1：ルールと接続のしくみ</div>
+  <h1>CLAUDE.md</h1>
+  <p class="tagline">常時ONの行動ルールファイル</p>
+  <h3>Executive Summary</h3>
+  <p>CLAUDE.mdはClaudeへの「恒久指示書」。会話のたびに自動で読み込まれ、話し方・作業の進め方・安全確認の基準などを固定できる。個人用（グローバル）とプロジェクト用の2階層があり、両方が同時に適用される。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>グローバル設定：<code>~/.claude/CLAUDE.md</code>（Macのユーザーフォルダ直下の.claudeフォルダ内）。全プロジェクト共通のルールをここに置く。</li><li>プロジェクト個別設定：各プロジェクトのフォルダ直下に <code>CLAUDE.md</code> を置くと、そのプロジェクトだけに効くルールになる（例：<code>~/Documents/ProjectA/CLAUDE.md</code>）。</li><li>両方存在する場合はグローバルとプロジェクトの両方が同時に適用される（プロジェクト側のルールがより優先されやすい）。</li></ul>
+  <h3>何ができるか</h3><ul><li>呼称・口調・言語・出力フォーマットの固定</li><li>危険操作（削除・強制push等）の事前確認ルールの明文化</li><li>特定ツール（git等）の運用ルールの明文化</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>「常にShinichiさんと呼ぶ」「日本語で回答する」などの恒久ルール化</li><li>Obsidian Vaultの命名規則やフォルダ構成を毎回説明しなくても守らせる</li><li>破壊的なgit操作を事前確認なしで実行させない安全弁として使う</li></ul>
+  <div class="note"><strong>補足：</strong>編集後は次の会話から反映される。長く書きすぎると要点が埋もれるので、箇条書きで簡潔にまとめるのがコツ。</div>
+</section>
+
+<section class="page" id="item-2" style="--zc:#6C4FC2">
+  <div class="page-num">No.02 / 24</div>
+  <div class="zone-tag">ゾーン1：ルールと接続のしくみ</div>
+  <h1>Skills</h1>
+  <p class="tagline">特定作業の手順書パッケージ</p>
+  <h3>Executive Summary</h3>
+  <p>Skillsは「この作業はこの型でやる」という専門知識をまとめたテンプレート集。docx/pptx/xlsx作成のような定型作業から、社内の業務フロー再現まで、必要な場面で自動的に読み込まれる。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>プロジェクト固有のSkillは <code>&lt;プロジェクトフォルダ&gt;/.claude/skills/&lt;スキル名&gt;/SKILL.md</code> に置く。</li><li>個人用（全プロジェクト共通）のSkillは <code>~/.claude/skills/</code> 配下に置く。</li><li>プラグイン経由で配布されるSkillは、プラグインのキャッシュフォルダで管理され、ユーザーが直接編集するものではない（Cowork側の設定画面から入れ替える）。</li></ul>
+  <h3>何ができるか</h3><ul><li>「資料作成の型」「分析の進め方」など反復作業の標準化</li><li>会話中に該当作業が検出されると自動的に発動</li><li>複数のSkillを組み合わせて使うことも可能</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>noteやコラムの毎回の構成（結論先出し・Next Action明記）を型として固定</li><li>財務諸表や契約書チェックなど、専門分野の反復業務の標準化</li><li>新しい社内ルールができた時に、そのルールをSkillとして書き足す</li></ul>
+  <div class="note"><strong>補足：</strong>Skillは「知識」であってツールではない。実行にはClaude本体の判断とツール呼び出しが必要。</div>
+</section>
+
+<section class="page" id="item-3" style="--zc:#6C4FC2">
+  <div class="page-num">No.03 / 24</div>
+  <div class="zone-tag">ゾーン1：ルールと接続のしくみ</div>
+  <h1>MCP（Model Context Protocol）</h1>
+  <p class="tagline">外部サービスと繋ぐ共通配線規格</p>
+  <h3>Executive Summary</h3>
+  <p>MCPはClaudeと外部ツール・データソースを繋ぐための共通規格。USB規格のように「この規格に沿えばどんなサービスとも同じ方法で繋がる」という土台を提供する。規格そのものは道具ではなく、実際に繋がる先（コネクター）を作るための決まりごと。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>Claude Codeでの設定はプロジェクト直下の <code>.mcp.json</code>、または個人設定として <code>~/.claude.json</code>（もしくは <code>claude mcp add</code> コマンド経由）で管理。</li><li>Claude Desktopアプリでは「設定 &gt; Developer &gt; MCPサーバー」画面から追加・管理する（実体は <code>~/Library/Application Support/Claude/</code> 配下）。</li><li>Coworkでは背後のプラグイン/コネクター設定として扱われ、ユーザーは基本的にUIから有効/無効を切り替えるのみ。</li></ul>
+  <h3>何ができるか</h3><ul><li>社内システムやSaaS（Notion、Slack、Google Drive等）とClaudeを繋ぐ土台</li><li>自作のMCPサーバーを作れば、独自の社内データにもClaudeを繋げられる</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>自社のfreee会計データや独自データベースへの接続を自作MCPサーバーで実現</li><li>複数のSaaSをまたいだ横断検索の基盤として利用</li></ul>
+  <div class="note"><strong>補足：</strong>規格の理解自体は非エンジニアには不要。「繋がる仕組みの名前」として覚えておけば十分。</div>
+</section>
+
+<section class="page" id="item-4" style="--zc:#6C4FC2">
+  <div class="page-num">No.04 / 24</div>
+  <div class="zone-tag">ゾーン1：ルールと接続のしくみ</div>
+  <h1>コネクター</h1>
+  <p class="tagline">MCP規格で実際につながった個別の接続</p>
+  <h3>Executive Summary</h3>
+  <p>コネクターはMCPという規格の上に成り立つ「実際の接続」。Gmail、Notion、Figma、Slackなど、個別のサービスごとに用意され、認証（ログイン許可）を済ませて初めて使える状態になる。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>claude.ai／Coworkでは「設定 &gt; コネクター」画面で管理。ローカルファイルとしては存在しない（クラウド側で認証情報を保持）。</li><li>Claude Codeでは <code>.mcp.json</code> 内に個別サーバーとして列挙される。</li></ul>
+  <h3>何ができるか</h3><ul><li>各サービスのデータ読み書き（メール検索、ドキュメント作成、カレンダー登録等）</li><li>複数コネクターを組み合わせた横断的な作業（例：メールで見つけた予定をカレンダーに登録）</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>Gmail連携で受信メールから下書き作成</li><li>Google Calendar連携でゴルフや茶道の稽古予定を自動整理</li><li>Notion連携で読書メモや美術鑑賞記録を蓄積</li></ul>
+  <div class="note"><strong>補足：</strong>未認証のコネクターは「サーバーが認証を必要としている」という表示になる。使う前に必ず本人が許可する。</div>
+</section>
+
+<section class="page" id="item-5" style="--zc:#6C4FC2">
+  <div class="page-num">No.05 / 24</div>
+  <div class="zone-tag">ゾーン1：ルールと接続のしくみ</div>
+  <h1>プラグイン</h1>
+  <p class="tagline">SkillsとMCP接続をまとめた配布パッケージ</p>
+  <h3>Executive Summary</h3>
+  <p>プラグインは、特定の業務領域（営業、人事、財務など）向けにSkillsとコネクター設定をひとまとめにした「導入パック」。マーケットプレイスから入手し、Coworkやclaude Codeにインストールして使う。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>インストールされた実体はプラグインキャッシュフォルダに置かれるが、ユーザーが直接触る場所ではない。</li><li>管理はCowork/claude.aiの「設定 &gt; Capabilities」画面、またはClaude Codeの <code>/plugin</code> コマンドから行う。</li></ul>
+  <h3>何ができるか</h3><ul><li>業務領域ごとにSkillsとコネクターをセットで有効化</li><li>チームで同じプラグイン構成を共有できる</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>「finance」プラグインを入れて月次決算業務のSkillとfreee/会計コネクターを一括導入</li><li>「marketing」プラグインでコンテンツ作成とSEO監査をまとめて有効化</li></ul>
+  <div class="note"><strong>補足：</strong>プラグインを増やしすぎるとどのSkillが発火するか把握しづらくなる。必要なものだけ入れるのが安全。</div>
+</section>
+
+<section class="page" id="item-6" style="--zc:#2E7D6B">
+  <div class="page-num">No.06 / 24</div>
+  <div class="zone-tag">ゾーン2：作業を支えるしくみ</div>
+  <h1>サブエージェント</h1>
+  <p class="tagline">大きな作業を任せる別人格の助手</p>
+  <h3>Executive Summary</h3>
+  <p>サブエージェントは、複雑な調査やレビューなど「一段掘り下げた作業」を独立した文脈で実行させる仕組み。呼び出す側の会話とは別のまっさらな記憶で動くため、偏りのない検証や大規模探索に向く。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>ファイルとして存在するのは主に <code>.claude/agents/*.md</code>（プロジェクト固有）または <code>~/.claude/agents/*.md</code>（個人用、全プロジェクト共通）。</li><li>各ファイルの先頭（frontmatter）でモデルや使用ツールを定義する。</li></ul>
+  <h3>何ができるか</h3><ul><li>独立記憶での深い調査・大量ファイル横断検索</li><li>コードレビューなど「別の目」での検証</li><li>複数のサブエージェントを並行実行して時間短縮</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>大量の記事クリッピングから特定テーマだけを抽出する調査</li><li>作成した文書のセカンドオピニオン的レビュー</li><li>複数競合の同時リサーチ</li></ul>
+  <div class="note"><strong>補足：</strong>毎回起動すると時間もコストもかかるため、単純な作業には使わず「複雑・独立・大量」な時だけ使うのが基本。</div>
+</section>
+
+<section class="page" id="item-7" style="--zc:#2E7D6B">
+  <div class="page-num">No.07 / 24</div>
+  <div class="zone-tag">ゾーン2：作業を支えるしくみ</div>
+  <h1>サンドボックス</h1>
+  <p class="tagline">作業用の隔離された仮想環境</p>
+  <h3>Executive Summary</h3>
+  <p>Claudeがコードを実行したり一時ファイルを作ったりする、隔離されたLinux環境。Macの実フォルダとは別物で、セッションが終わると中身は消える。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>Mac側で見えるのは「作業フォルダ（outputs）」のみで、それ以外のサンドボックス内パスはユーザーには見せない仕様。</li><li>最終的に欲しいファイルは、必ず「outputsフォルダ」に保存されたものを確認する。</li></ul>
+  <h3>何ができるか</h3><ul><li>Pythonなどのコード実行、ファイル変換、データ処理</li><li>許可されたサイトへのネットワークアクセス</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>CSVデータの集計・グラフ化</li><li>PDFやExcelファイルの一括変換</li><li>スクリプトを書いて動作確認してから納品</li></ul>
+  <div class="note"><strong>補足：</strong>「保存した」と言われても、実際にoutputsフォルダに出力されているかを都度確認する習慣が安全。</div>
+</section>
+
+<section class="page" id="item-8" style="--zc:#2E7D6B">
+  <div class="page-num">No.08 / 24</div>
+  <div class="zone-tag">ゾーン2：作業を支えるしくみ</div>
+  <h1>タスクリスト</h1>
+  <p class="tagline">複数ステップの進捗を見える化する表</p>
+  <h3>Executive Summary</h3>
+  <p>3ステップ以上の作業を行うとき、Claudeが自動的にToDoリストを作り、進行中・完了を更新しながら見せる機能。今どこまで進んでいるかを画面上でリアルタイムに確認できる。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>セッション内の一時的な状態で、Mac上にファイルとして残るものではない（会話の中でのみ表示される進捗ウィジェット）。</li></ul>
+  <h3>何ができるか</h3><ul><li>作業の分解と順序管理</li><li>途中経過の可視化</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>「調査→整理→レポート作成→確認」のような多段階タスクの進行管理</li><li>長い作業を依頼した際に、今どこにいるか一目で把握</li></ul>
+  <div class="note"><strong>補足：</strong>表示されているタスクは会話が終わると消えるため、恒久的な記録が必要ならメモやドキュメントに書き出す。</div>
+</section>
+
+<section class="page" id="item-9" style="--zc:#2E7D6B">
+  <div class="page-num">No.09 / 24</div>
+  <div class="zone-tag">ゾーン2：作業を支えるしくみ</div>
+  <h1>アーティファクト</h1>
+  <p class="tagline">保存して後から開き直せる成果物ページ</p>
+  <h3>Executive Summary</h3>
+  <p>一度作ったレポートやダッシュボードを「生きたページ」として保存し、開くたびに最新データを取得し直せる仕組み。単なるスナップショットではなく、再利用前提の成果物。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>claude.ai/Cowork内に保存され、Mac上のファイルとしては存在しない（URL・リンクとして共有・再訪問する）。</li></ul>
+  <h3>何ができるか</h3><ul><li>接続済みのコネクターから最新データを都度取得して表示</li><li>グラフやテーブルをインタラクティブに操作</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>週次の営業パイプライン状況を毎回見に行けるダッシュボード</li><li>定点観測したいKPIの簡易モニタリングページ</li></ul>
+  <div class="note"><strong>補足：</strong>一回きりの資料ならファイル（docx/pptx等）、繰り返し見返すものならアーティファクトが向く。</div>
+</section>
+
+<section class="page" id="item-10" style="--zc:#2E7D6B">
+  <div class="page-num">No.10 / 24</div>
+  <div class="zone-tag">ゾーン2：作業を支えるしくみ</div>
+  <h1>権限・認証フロー</h1>
+  <p class="tagline">接続前に必要な本人確認の手続き</p>
+  <h3>Executive Summary</h3>
+  <p>コネクターやアプリ操作を使う前に、ユーザー自身がログイン許可（OAuth認証など）を行う必要がある。Claudeが代わりにパスワードやトークンを扱うことはない。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>認証設定はclaude.aiの「設定 &gt; コネクター」、またはmacOSの「システム設定 &gt; プライバシーとセキュリティ」（コンピュータ操作の許可）で管理。</li></ul>
+  <h3>何ができるか</h3><ul><li>サービスごとに個別の許可・取り消しが可能</li><li>用途に応じてアプリごとに操作範囲を制限（読み取りのみ等）できる場合がある</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>新しいコネクターを使う前に必ず認証を済ませる</li><li>使わなくなったサービスの認証を定期的に見直して取り消す</li></ul>
+  <div class="note"><strong>補足：</strong>認証コードやトークンの入力をClaudeから求められることは正規のフローでは起きない。求められたら疑うべきサイン。</div>
+</section>
+
+<section class="page" id="item-11" style="--zc:#2E7D6B">
+  <div class="page-num">No.11 / 24</div>
+  <div class="zone-tag">ゾーン2：作業を支えるしくみ</div>
+  <h1>マーケットプレイス</h1>
+  <p class="tagline">プラグインの配布・入手場所</p>
+  <h3>Executive Summary</h3>
+  <p>プラグインを探して入れる「アプリストア」に相当する場所。複数のプラグインをまとめたリポジトリとして公開されることが多い。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>Cowork/claude.aiの「設定 &gt; Capabilities &gt; マーケットプレイス」から追加。実体はGitHubリポジトリなどで管理されることが多く、Mac上のローカルフォルダに直接置くものではない。</li></ul>
+  <h3>何ができるか</h3><ul><li>サードパーティ製・社内製プラグインの追加</li><li>複数プラグインをまとめたセット（マーケットプレイス単位）の管理</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>会社独自のプラグイン集を社内マーケットプレイスとして公開・共有</li><li>業界特化型プラグインを外部マーケットプレイスから導入</li></ul>
+  <div class="note"><strong>補足：</strong>出所不明のマーケットプレイスは追加前に信頼性を確認する。</div>
+</section>
+
+<section class="page" id="item-12" style="--zc:#B5651D">
+  <div class="page-num">No.12 / 24</div>
+  <div class="zone-tag">ゾーン3：使う上での必須知識</div>
+  <h1>モデルと記憶容量</h1>
+  <p class="tagline">Opus/Sonnet/Haikuという3つの使い分け</p>
+  <h3>Executive Summary</h3>
+  <p>Claudeにはモデルの世代・グレードがあり、精度重視のOpus、バランス型のSonnet、高速軽量のHaikuを使い分けられる。会話が長くなるほど「記憶できる量（コンテキストウィンドウ）」の上限に近づき、古い内容が薄れることがある。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>claude.aiのチャット設定（モデル選択メニュー）、Claude Codeでは起動時オプションや <code>/model</code> コマンド、APIでは呼び出しパラメータで指定。</li></ul>
+  <h3>何ができるか</h3><ul><li>用途に応じた精度・速度・コストの調整</li><li>長文書やコード全体を一度に読み込ませる作業への対応（モデルによって上限が異なる）</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>重要な意思決定にはOpus、日常的な下書きにはSonnetやHaikuを使い分け</li><li>長い会話が続いたら新しいチャットに切り替えて精度を保つ</li></ul>
+  <div class="note"><strong>補足：</strong>迷ったらSonnetで十分な場面が多い。精度が本当に必要な場面だけOpusにする、というのが基本方針。</div>
+</section>
+
+<section class="page" id="item-13" style="--zc:#B5651D">
+  <div class="page-num">No.13 / 24</div>
+  <div class="zone-tag">ゾーン3：使う上での必須知識</div>
+  <h1>事実確認</h1>
+  <p class="tagline">ハルシネーション（もっともらしい誤情報）への備え</p>
+  <h3>Executive Summary</h3>
+  <p>Claudeは自信ありげに誤った情報を出すことがある。特に数値・固有名詞・最新の出来事は、出典リンクを確認する習慣が欠かせない。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>該当なし（ファイルではなく利用者側の運用習慣）。</li></ul>
+  <h3>何ができるか</h3><ul><li>Web検索結果に基づく回答生成と出典提示</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>統計データや法律・税制の情報は必ず一次情報にあたる</li><li>重要な意思決定の前に複数ソースで裏取りする</li></ul>
+  <div class="note"><strong>補足：</strong>出典リンクがない断定的な回答ほど、実は検証が必要なことが多い。</div>
+</section>
+
+<section class="page" id="item-14" style="--zc:#B5651D">
+  <div class="page-num">No.14 / 24</div>
+  <div class="zone-tag">ゾーン3：使う上での必須知識</div>
+  <h1>ファイル・作業環境</h1>
+  <p class="tagline">保存先の違いと形式の制限</p>
+  <h3>Executive Summary</h3>
+  <p>作業中のファイルと、ユーザーに渡す最終ファイルの置き場所は区別されている。ファイル形式ごとにサイズやページ数の制限があるため、大きなファイルは分割処理が必要になることがある。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>最終成果物は必ず「outputsフォルダ（作業フォルダ）」に保存されているかを確認する。</li></ul>
+  <h3>何ができるか</h3><ul><li>各種ファイル形式（docx/xlsx/pptx/pdf等）の読み書き・変換</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>大きなPDFはページ範囲を指定して部分的に読み込む</li><li>完成ファイルが指定フォルダに実際に存在するかを毎回確認する</li></ul>
+  
+</section>
+
+<section class="page" id="item-15" style="--zc:#B5651D">
+  <div class="page-num">No.15 / 24</div>
+  <div class="zone-tag">ゾーン3：使う上での必須知識</div>
+  <h1>権限・セキュリティ</h1>
+  <p class="tagline">危険な操作への歯止め</p>
+  <h3>Executive Summary</h3>
+  <p>削除・強制push・履歴改変などの破壊的操作は、明示的な許可なしには実行されない。これはCLAUDE.mdのルールとも連動する安全設計。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>個人設定は <code>~/.claude/settings.json</code>、プロジェクト設定は <code>&lt;プロジェクト&gt;/.claude/settings.json</code> で権限ルールを細かく管理できる。</li></ul>
+  <h3>何ができるか</h3><ul><li>ツールごとの許可・拒否設定</li><li>危険操作の事前確認フロー</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>git関連の破壊的操作を常に確認ありにする</li><li>特定のディレクトリ外へのアクセスを制限する</li></ul>
+  
+</section>
+
+<section class="page" id="item-16" style="--zc:#B5651D">
+  <div class="page-num">No.16 / 24</div>
+  <div class="zone-tag">ゾーン3：使う上での必須知識</div>
+  <h1>便利機能</h1>
+  <p class="tagline">Projects・メモリ・スケジュールタスク</p>
+  <h3>Executive Summary</h3>
+  <p>特定テーマの作業をまとめる「Projects」、過去のやり取りを覚えておく「メモリ」、繰り返し実行を自動化する「スケジュールタスク」など、日常運用を楽にする補助機能群。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>Projectsはclaude.aiのサイドバーで管理。参照ファイルはMac側の任意のフォルダ（例：<code>~/Documents/ClaudeProjects/案件名/</code>）に整理しておくと紐付けやすい。</li></ul>
+  <h3>何ができるか</h3><ul><li>文脈の永続化</li><li>繰り返し作業の自動化</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>継続案件をProjectsにまとめて資料を一元管理</li><li>毎朝のニュースブリーフィングをスケジュールタスク化</li></ul>
+  
+</section>
+
+<section class="page" id="item-17" style="--zc:#B5651D">
+  <div class="page-num">No.17 / 24</div>
+  <div class="zone-tag">ゾーン3：使う上での必須知識</div>
+  <h1>料金・利用量</h1>
+  <p class="tagline">サブスクとAPIで異なる課金体系</p>
+  <h3>Executive Summary</h3>
+  <p>claude.aiやCoworkは月額サブスクリプション、APIは処理したトークン量に応じた従量課金。大量のファイル処理や長い会話はAPI利用時にコストへ直結する。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>利用状況はclaude.aiの「設定 &gt; 使用量」、APIは<code>console.anthropic.com</code>の利用ダッシュボードで確認。</li></ul>
+  <h3>何ができるか</h3><ul><li>プラン・利用量の可視化</li></ul>
+  <h3>具体的なユースケース</h3>
+  <ul><li>大量データ処理を行う前に想定コストを確認する</li><li>チーム利用ならEnterprise/Teamプランの管理コンソールで利用状況を統括</li></ul>
+  
+</section>
+
+<section class="page" id="item-18" style="--zc:#B5651D">
+  <div class="page-num">No.18 / 24</div>
+  <div class="zone-tag">ゾーン3：使う上での必須知識</div>
+  <h1>著作権・商用利用</h1>
+  <p class="tagline">生成物の権利関係は契約・法域次第</p>
+  <h3>Executive Summary</h3>
+  <p>Claudeが生成した文章や画像の著作権・商用利用可否は、利用規約や各国の法律によって扱いが異なる。商用での本格利用を考える場合は事前に規約を確認しておくと安全。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>該当なし（契約・法律の話であり、ファイルの置き場所はない）。</li></ul>
+  
+  <h3>具体的なユースケース</h3>
+  <ul><li>商用出版物にAI生成コンテンツを使う前に規約を確認</li><li>クライアントワークで成果物を納品する際の権利表記の確認</li></ul>
+  
+</section>
+
+<section class="page" id="item-19" style="--zc:#8E44AD">
+  <div class="page-num">No.19 / 24</div>
+  <div class="zone-tag">ゾーン4：Claudeという存在そのものの前提</div>
+  <h1>Claudeの憲法</h1>
+  <p class="tagline">Claudeの価値観・行動原則をまとめた文書</p>
+  <h3>Executive Summary</h3>
+  <p>Anthropicが公開している、Claudeがどう振る舞うべきかを定めた文書。2026年版は約23,000語に拡充され、単なるルール集ではなく「Claudeという存在のあり方」を説明する内容になっている。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li><code>anthropic.com/constitution</code> で公開されている外部文書。ローカルファイルとしては存在しない。</li></ul>
+  
+  <h3>具体的なユースケース</h3>
+  <ul><li>Claudeがなぜ特定の依頼を断るのか、その背景思想を理解したい時に参照</li><li>AIガバナンスやAI倫理を語る上での一次資料として引用</li></ul>
+  
+</section>
+
+<section class="page" id="item-20" style="--zc:#8E44AD">
+  <div class="page-num">No.20 / 24</div>
+  <div class="zone-tag">ゾーン4：Claudeという存在そのものの前提</div>
+  <h1>データ学習・プライバシー</h1>
+  <p class="tagline">会話データが学習に使われるかどうかの設定</p>
+  <h3>Executive Summary</h3>
+  <p>個人向け（Free/Pro/Max）アカウントは、学習利用のオン・オフを自分で選択する。オンにすると保存期間が5年に延長され、オフなら30日で削除。仕事向け（Team/Enterprise）やAPI利用はデフォルトで学習に使われない。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>claude.aiの「設定 &gt; プライバシー」で切り替え。</li></ul>
+  
+  <h3>具体的なユースケース</h3>
+  <ul><li>機密性の高い相談は学習利用オフのまま使う</li><li>仕事の契約書レビュー等は必ずTeam/Enterprise/APIなど商用契約側で行う</li></ul>
+  <div class="note"><strong>補足：</strong>この設定は特に実務判断に直結する。個人利用と仕事利用を混同しないことが重要。</div>
+</section>
+
+<section class="page" id="item-21" style="--zc:#8E44AD">
+  <div class="page-num">No.21 / 24</div>
+  <div class="zone-tag">ゾーン4：Claudeという存在そのものの前提</div>
+  <h1>モデル世代とコンテキスト上限</h1>
+  <p class="tagline">世代交代とトークン容量の目安</p>
+  <h3>Executive Summary</h3>
+  <p>Haiku・Sonnet・Opusという3段階構成は世代が進むごとに更新され、最大約100万トークン（書籍数冊分相当）まで読み込めるモデルもある。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li><code>docs.claude.com</code> のモデル一覧ページで最新のスペックを確認できる。</li></ul>
+  
+  <h3>具体的なユースケース</h3>
+  <ul><li>長編の契約書や大量のクリッピングを一括で読み込ませたい時にモデルを選ぶ基準にする</li></ul>
+  
+</section>
+
+<section class="page" id="item-22" style="--zc:#8E44AD">
+  <div class="page-num">No.22 / 24</div>
+  <div class="zone-tag">ゾーン4：Claudeという存在そのものの前提</div>
+  <h1>Projects</h1>
+  <p class="tagline">セッションをまたいで文脈を保持する専用スペース</p>
+  <h3>Executive Summary</h3>
+  <p>特定のテーマ・案件専用の作業スペースを作ると、関連ファイルを紐付けたまま何度も同じ文脈で会話を再開できる。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>claude.aiサイドバーの「Projects」から作成。参照ファイルはMac側でも専用フォルダにまとめておくと管理しやすい（例：<code>~/Documents/ClaudeProjects/</code>）。</li></ul>
+  
+  <h3>具体的なユースケース</h3>
+  <ul><li>生成AI駆動開発Basicのような継続学習プロジェクトの資料一元管理</li><li>特定クライアント案件専用の相談スペース</li></ul>
+  
+</section>
+
+<section class="page" id="item-23" style="--zc:#8E44AD">
+  <div class="page-num">No.23 / 24</div>
+  <div class="zone-tag">ゾーン4：Claudeという存在そのものの前提</div>
+  <h1>Infinite Chats</h1>
+  <p class="tagline">長い会話でのコンテキスト上限エラー対策</p>
+  <h3>Executive Summary</h3>
+  <p>1つの会話がコンテキストの上限に達してエラーになる問題を緩和する機能。長時間・長期間にわたる会話を続けやすくする。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>claude.aiのチャット設定内（該当機能が表示される場合に利用可能）。</li></ul>
+  
+  <h3>具体的なユースケース</h3>
+  <ul><li>読書ノートの継続的な壁打ちなど、長期間にわたる継続相談</li></ul>
+  
+</section>
+
+<section class="page" id="item-24" style="--zc:#8E44AD">
+  <div class="page-num">No.24 / 24</div>
+  <div class="zone-tag">ゾーン4：Claudeという存在そのものの前提</div>
+  <h1>Claude Design</h1>
+  <p class="tagline">自然言語でデザイン・スライドを生成する新ツール</p>
+  <h3>Executive Summary</h3>
+  <p>2026年4月にAnthropic Labsがリリースした、自然言語の指示でデザイン・プロトタイプ・スライド・販促物を生成できるツール。コードやデザインファイルからブランドの体裁を読み取れる。</p>
+  <h3>置き場所（Macのファイル・フォルダ構成）</h3>
+  <ul><li>claude.ai内の専用ツールとして提供。ローカルファイルではなくWeb上のツール。</li></ul>
+  
+  <h3>具体的なユースケース</h3>
+  <ul><li>アート鑑賞やインテリアの好みを踏まえたビジュアル資料のたたき台作成</li><li>プレゼン資料のデザイン下書き</li></ul>
+  <div class="note"><strong>補足：</strong>2026年リリースの新しいツールのため、提供範囲・仕様は今後変わる可能性がある。</div>
+</section>
+
+</main>
+</div>
+</body>
+</html>
